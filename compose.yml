@@ -1,0 +1,47 @@
+version: "3.9"
+
+services:
+  extractor:
+    image: torquetraction/extractor:latest
+    container_name: Extractor
+
+    # 🔒 No network access
+    network_mode: "none"
+
+    # 🔒 Read-only root filesystem
+    read_only: true
+
+    # 🔧 Proper init system
+    init: true
+
+    # 🔒 Ephemeral temp space
+    tmpfs:
+      - /tmp:rw,noexec,nosuid,size=2g
+
+    # 📁 ALL mounts in ONE block (fixes your error)
+    volumes:
+      - ./archives:/archives:ro
+      - ./extracted:/extracted:rw
+      - ./state:/state:rw
+      - ./config.env:/app/config.env:ro
+
+    # 🔒 Security hardening
+    security_opt:
+      - no-new-privileges:true
+
+    cap_drop:
+      - ALL
+
+    # 🔒 Resource limits
+    mem_limit: 4g
+    cpus: "2.0"
+    pids_limit: 2048
+
+    ulimits:
+      nproc: 2048
+      nofile:
+        soft: 4096
+        hard: 8192
+
+    # 🔁 Keep running
+    restart: unless-stopped
